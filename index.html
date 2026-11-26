@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10231b">
+<title>Chainers Farm Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1110;--panel:#141e1a;--panel2:#1b2922;--line:#2b4035;--text:#edf7ef;--muted:#a6b8aa;--green:#72d69a;--green2:#245f40;--red:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 420px at 50% -100px,#1d4932 0%,transparent 65%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 15px 48px}.hero{padding:20px 4px 18px}.eyebrow{color:var(--green);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}.hero h1{font-size:clamp(27px,6vw,38px);line-height:1.1;margin:8px 0}.hero p{color:var(--muted);margin:8px 0 0}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 12px 30px #0003}.card h2{font-size:19px;margin:0 0 13px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#0d1712;border:1px solid var(--line);border-radius:14px;padding:13px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(19px,4vw,25px);margin-top:4px;color:var(--green);overflow-wrap:anywhere}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted)}input,select{width:100%;min-width:0;background:#0b1410;border:1px solid #385344;border-radius:10px;padding:12px;color:var(--text);font:inherit}input:focus,select:focus{outline:2px solid var(--green);border-color:transparent}button{border:0;border-radius:11px;padding:12px 15px;background:var(--green);color:#082012;font-weight:800;font-size:15px;cursor:pointer}button.secondary{background:#26392e;color:var(--text);border:1px solid #3a5946}button.danger{background:#3b2424;color:#ffc1c1;border:1px solid #684040;padding:8px 11px;font-size:13px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.crop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.crop:first-child{border-top:0}.crop b{display:block}.crop small{display:block;color:var(--muted)}.crop .right{text-align:right;white-space:nowrap}.empty{color:var(--muted);padding:10px 0}.result{background:#0c1711;border:1px solid #315b40;border-radius:14px;padding:14px;margin-top:13px}.result strong{color:var(--green);font-size:24px;display:block}.hint{color:var(--muted);font-size:12px;margin:10px 0 0}.foot{text-align:center;color:var(--muted);font-size:12px;padding:16px 0}
+@media(max-width:430px){.fieldgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:14px}.crop{align-items:flex-start}.crop .right{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="eyebrow">🌱 Herramienta gratuita</div>
+<h1>Chainers Farm Calculator</h1>
+<p>Calculá la producción de tu granja y simulá tu participación en los Reward Pools.</p>
+</header>
+
+<section class="card">
+<h2>📊 Resumen de mi granja</h2>
+<div class="stats">
+<div class="stat"><small>Producción diaria estimada</small><strong id="daily">0 BP</strong></div>
+<div class="stat"><small>Producción semanal</small><strong id="weekly">0 BP</strong></div>
+<div class="stat"><small>Producción mensual (30 días)</small><strong id="monthly">0 BP</strong></div>
+<div class="stat"><small>Objetos registrados</small><strong id="count">0</strong></div>
+</div>
+</section>
+
+<section class="card">
+<h2>🌾 Mis cultivos y objetos</h2>
+<form id="cropForm">
+<div class="fieldgrid">
+<div class="field full"><label for="cropName">Nombre del cultivo u objeto</label><input id="cropName" placeholder="Ej.: Tomate, árbol, generador..." required maxlength="60"></div>
+<div class="field"><label for="quantity">Cantidad que tenés</label><input id="quantity" type="number" min="1" step="1" value="1" required></div>
+<div class="field"><label for="bp">BP por cosecha de cada uno</label><input id="bp" type="number" min="0" step="any" placeholder="Ej.: 500" required></div>
+<div class="field full"><label for="hours">Cada cuántas horas produce / se cosecha</label><input id="hours" type="number" min="0.01" step="any" placeholder="Ej.: 4" required></div>
+</div>
+<div class="actions"><button type="submit">＋ Agregar a mi granja</button></div>
+<p class="hint">Ingresá el BP que entrega una unidad en una cosecha y el tiempo entre cosechas. Si el objeto produce de otra manera, usá su promedio equivalente.</p>
+</form>
+<div id="cropList" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>🪙 Simulador de Reward Pool</h2>
+<div class="fieldgrid">
+<div class="field"><label for="poolBp">BP de los demás jugadores</label><input id="poolBp" type="number" min="0" step="any" placeholder="Ej.: 100000000"></div>
+<div class="field"><label for="myBp">BP que aportarías vos</label><input id="myBp" type="number" min="0" step="any" placeholder="Ej.: 1000000"></div>
+<div class="field"><label for="prize">Premio total del pool</label><input id="prize" type="number" min="0" step="any" placeholder="Ej.: 2080"></div>
+<div class="field"><label for="currency">Moneda del premio</label><select id="currency"><option>CFB</option><option>POL</option><option>BNB</option><option>Otra</option></select></div>
+</div>
+<div class="result" aria-live="polite">
+<div class="hint">Tu porcentaje estimado del pool</div><strong id="share">0%</strong>
+<div class="hint">Recompensa estimada</div><strong id="reward">0 CFB</strong>
+</div>
+<p class="hint">Estimación proporcional: BP tuyos ÷ (BP de los demás + BP tuyos). Escribí los BP de los demás sin incluir tu aporte. El resultado no garantiza una recompensa real y no contempla reglas especiales, comisiones ni cambios antes del reparto.</p>
+</section>
+
+<div class="actions">
+<button class="secondary" id="exportBtn" type="button">Descargar copia de mis cultivos</button>
+<button class="secondary" id="resetBtn" type="button">Borrar mis datos</button>
+</div>
+<p class="foot">Tus cultivos se guardan en este navegador. Esta página no se conecta a tu billetera ni a tu cuenta de Chainers.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('es-AR',{maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
+let crops = [];
+try { crops = JSON.parse(localStorage.getItem('chainersFarmCrops') || '[]'); if(!Array.isArray(crops)) crops=[]; } catch(e) { crops=[]; }
+function save(){ try{localStorage.setItem('chainersFarmCrops',JSON.stringify(crops));}catch(e){} }
+function totals(){
+ let daily=crops.reduce((s,c)=>s+(c.qty*c.bp*24/c.hours),0);
+ $('daily').textContent=fmt(daily)+' BP'; $('weekly').textContent=fmt(daily*7)+' BP'; $('monthly').textContent=fmt(daily*30)+' BP'; $('count').textContent=fmt(crops.reduce((s,c)=>s+c.qty,0));
+}
+function render(){
+ const list=$('cropList');
+ if(!crops.length){list.innerHTML='<div class="empty">Todavía no agregaste cultivos. Completá los datos de arriba para empezar.</div>';}
+ else {list.innerHTML=crops.map((c,i)=>`<div class="crop"><div><b>${escapeHtml(c.name)}</b><small>${fmt(c.qty)} unidad(es) · ${fmt(c.bp)} BP cada ${fmt(c.hours)} h</small><small>${fmt(c.qty*c.bp*24/c.hours)} BP por día</small></div><div class="right"><button class="danger" type="button" data-delete="${i}">Eliminar</button></div></div>`).join('');}
+ totals(); save();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+$('cropForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('cropName').value.trim(),qty=Number($('quantity').value),bp=Number($('bp').value),hours=Number($('hours').value);
+ if(!name||!Number.isFinite(qty)||qty<1||!Number.isFinite(bp)||bp<0||!Number.isFinite(hours)||hours<=0)return;
+ crops.push({name,qty,bp,hours}); $('cropForm').reset(); $('quantity').value=1; render();
+});
+$('cropList').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;crops.splice(Number(b.dataset.delete),1);render();});
+function simulate(){
+ const others=Math.max(0,Number($('poolBp').value)||0),mine=Math.max(0,Number($('myBp').value)||0),prize=Math.max(0,Number($('prize').value)||0),currency=$('currency').value;
+ const total=others+mine,share=total>0?mine/total:0;
+ $('share').textContent=fmt(share*100)+'%'; $('reward').textContent=fmt(prize*share)+' '+currency;
+}
+['poolBp','myBp','prize','currency'].forEach(id=>$(id).addEventListener('input',simulate));
+$('resetBtn').addEventListener('click',()=>{if(confirm('¿Seguro que querés borrar todos los cultivos guardados en este navegador?')){crops=[];render();}});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(crops,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mis-cultivos-chainers.json';a.click();URL.revokeObjectURL(url);});
+render();simulate();
+</script>
+</body>
+</html>
